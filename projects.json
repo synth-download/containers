@@ -14,12 +14,6 @@
       "repo": "https://activitypub.software/Sneexy/Sharkey.git",
       "ref": "develop",
       "tag": "develop"
-    },
-    "sharkey-stable": {
-      "name": "sharkey",
-      "repo": "https://activitypub.software/Sneexy/Sharkey.git",
-      "ref": "stable",
-      "tag": "latest"
     }
   }
 }
