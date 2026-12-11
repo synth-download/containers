@@ -14,6 +14,12 @@
       "repo": "https://activitypub.software/Sneexy/Sharkey.git",
       "ref": "develop",
       "tag": "develop"
+    },
+    "synthkey-develop": {
+      "name": "synthkey",
+      "repo": "https://forged.synth.download/sd/synthkey.git",
+      "ref": "generated",
+      "tag": "develop"
     }
   }
 }
