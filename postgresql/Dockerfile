@@ -9,7 +9,8 @@ ENV PG_REPACK_VERSION=1.5.3
 
 RUN set -eux; \
 	apk add --no-cache --virtual .build-deps \
-	    llvm21-dev \
+	    postgresql18-dev \
+		llvm21-dev \
         clang21 \
         bison \
 		coreutils \
