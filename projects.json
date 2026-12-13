@@ -2,8 +2,8 @@
   "projects": {
     "caddy": {},
     "iceshrimp.net": {
-      "repo": "https://iceshrimp.dev/notfire/Iceshrimp.NET.git",
-      "ref": "pag-emoji-mgmt",
+      "repo": "https://forged.synth.download/sd/iceshrimp.net.git",
+      "ref": "main",
       "tag": "dev"
     },
     "postgresql": {
