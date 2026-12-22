@@ -4,8 +4,6 @@
 # this dockerfile is copied directly from and mirrored with https://activitypub.software/Sneexy/Sharkey/-/blob/develop/Dockerfile?ref_type=heads
 # EXCEPT for line 24 (COPY ./src .), added here due to the way this repo works
 
-# syntax = docker/dockerfile:1.4
-
 ARG NODE_VERSION=26-alpine3.24
 
 FROM node:${NODE_VERSION} as build
@@ -27,19 +25,19 @@ COPY --link . ./
 RUN git submodule update --init --recursive
 RUN pnpm config set fetch-retries 5
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
-    pnpm i --frozen-lockfile --aggregate-output
+	pnpm ci --frozen-lockfile --aggregate-output
 RUN pnpm build
-RUN node scripts/trim-deps.js
+RUN pnpm run trim-deps
 RUN mv packages/frontend/assets sharkey-assets
 RUN mv packages/frontend-embed/assets sharkey-embed-assets
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
-    pnpm prune
+	pnpm prune
 # Remove frontend packages (already built into root)
 RUN rm -r node_modules packages/frontend packages/frontend-shared packages/frontend-embed packages/sw locales
 # Remove dev packages (no longer needed)
 RUN rm -r packages/shared packages/misskey-js/generator
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store,sharing=locked \
-    pnpm i --prod --frozen-lockfile --aggregate-output
+	pnpm ci --prod --frozen-lockfile --aggregate-output
 RUN rm -rf .git
 
 FROM node:${NODE_VERSION}
@@ -49,13 +47,13 @@ ARG GID="991"
 
 RUN apk add --no-cache gcompat ffmpeg tini jemalloc pixman pango cairo libpng librsvg libuuid font-noto font-noto-cjk font-noto-thai \
     && npm install -g corepack@0.36.0 \
-    && corepack enable \
-    && addgroup -g "${GID}" sharkey \
-    && adduser -D -u "${UID}" -G sharkey -h /sharkey sharkey \
-    && mkdir /sharkey/files \
-    && chown sharkey:sharkey /sharkey/files \
+	&& corepack enable \
+	&& addgroup -g "${GID}" sharkey \
+	&& adduser -D -u "${UID}" -G sharkey -h /sharkey sharkey \
+	&& mkdir /sharkey/files \
+	&& chown sharkey:sharkey /sharkey/files \
     && find / -type d -path /sys -prune -o -type d -path /proc -prune -o -type f -perm /u+s -exec chmod u-s {} \; \
-    && find / -type d -path /sys -prune -o -type d -path /proc -prune -o -type f -perm /g+s -exec chmod g-s {} \;
+	&& find / -type d -path /sys -prune -o -type d -path /proc -prune -o -type f -perm /g+s -exec chmod g-s {} \;
 
 USER sharkey
 WORKDIR /sharkey
@@ -77,8 +75,6 @@ COPY --chown=sharkey:sharkey --from=build /sharkey/sharkey-embed-assets ./packag
 COPY --chown=sharkey:sharkey --from=build /sharkey/packages/backend/package.json ./packages/backend/package.json
 COPY --chown=sharkey:sharkey --from=build /sharkey/packages/backend/node_modules ./packages/backend/node_modules
 COPY --chown=sharkey:sharkey --from=build /sharkey/packages/backend/built ./packages/backend/built
-COPY --chown=sharkey:sharkey --from=build /sharkey/packages/backend/scripts/check_connect.js ./packages/backend/scripts/check_connect.js
-COPY --chown=sharkey:sharkey --from=build /sharkey/packages/backend/ormconfig.js ./packages/backend/ormconfig.js
 COPY --chown=sharkey:sharkey --from=build /sharkey/packages/backend/migration ./packages/backend/migration
 COPY --chown=sharkey:sharkey --from=build /sharkey/packages/backend/assets ./packages/backend/assets
 
